@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创意收集箱</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#4f46e5;--primary-light:#818cf8;--primary-bg:#eef2ff;--success:#059669;--success-bg:#d1fae5;--warning:#d97706;--warning-bg:#fef3c7;--danger:#dc2626;--danger-bg:#fee2e2;--info:#2563eb;--info-bg:#dbeafe;--gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-500:#6b7280;--gray-700:#374151;--gray-900:#111827;--radius:10px;--shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);--shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--gray-100);color:var(--gray-900);line-height:1.6;min-height:100vh}
+.container{max-width:960px;margin:0 auto;padding:20px 16px}
+header{text-align:center;margin-bottom:32px;padding:32px 0 24px}
+header h1{font-size:28px;color:var(--primary);margin-bottom:6px}
+header p{color:var(--gray-500);font-size:14px}
+.tabs{display:flex;gap:4px;background:#fff;border-radius:var(--radius);padding:4px;box-shadow:var(--shadow);margin-bottom:24px}
+.tab{flex:1;padding:10px 16px;border:none;background:transparent;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--gray-500);transition:all .2s}
+.tab:hover{color:var(--gray-700)}
+.tab.active{background:var(--primary);color:#fff}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:14px;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.form-group input[type=text],.form-group textarea,.form-group select{width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .2s;background:#fff}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--primary-light)}
+.form-group textarea{resize:vertical;min-height:100px}
+.radio-group{display:flex;gap:16px;align-items:center}
+.radio-group label{display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer}
+.radio-group input[type=radio]{accent-color:var(--primary);width:16px;height:16px}
+.category-tags{display:flex;flex-wrap:wrap;gap:8px}
+.category-tag{padding:6px 14px;border-radius:20px;border:1.5px solid var(--gray-200);background:#fff;cursor:pointer;font-size:13px;transition:all .2s;user-select:none}
+.category-tag:hover{border-color:var(--primary-light)}
+.category-tag.active{background:var(--primary-bg);border-color:var(--primary);color:var(--primary);font-weight:500}
+.btn{padding:10px 24px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#4338ca}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-outline{background:#fff;border:1.5px solid var(--gray-200);color:var(--gray-700)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow)}
+.stat-card .num{font-size:28px;font-weight:700;color:var(--primary)}
+.stat-card .label{font-size:13px;color:var(--gray-500);margin-top:4px}
+.category-bar{margin-bottom:12px}
+.category-bar .bar-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:var(--gray-700)}
+.category-bar .bar-track{height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden}
+.category-bar .bar-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .4s}
+.suggestion-item{border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;margin-bottom:12px;transition:box-shadow .2s;background:#fff}
+.suggestion-item:hover{box-shadow:var(--shadow-md)}
+.suggestion-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.suggestion-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.badge-category{background:var(--primary-bg);color:var(--primary)}
+.badge-status-pending{background:var(--warning-bg);color:var(--warning)}
+.badge-status-adopted{background:var(--success-bg);color:var(--success)}
+.badge-status-rejected{background:var(--danger-bg);color:var(--danger)}
+.badge-status-processing{background:var(--info-bg);color:var(--info)}
+.suggestion-content{font-size:15px;color:var(--gray-900);margin-bottom:10px;white-space:pre-wrap}
+.suggestion-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--gray-500)}
+.like-btn{display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid var(--gray-200);background:#fff;font-size:13px;transition:all .2s;color:var(--gray-500)}
+.like-btn:hover{border-color:#f87171;color:#ef4444}
+.like-btn.liked{background:#fef2f2;border-color:#fca5a5;color:#ef4444;cursor:default}
+.reply-box{background:var(--gray-50);border-radius:8px;padding:12px;margin-top:10px;font-size:14px;border-left:3px solid var(--primary-light)}
+.reply-box .reply-label{font-weight:600;color:var(--primary);font-size:12px;margin-bottom:4px}
+.admin-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.admin-actions select,.admin-actions input[type=text]{padding:6px 10px;border:1.5px solid var(--gray-200);border-radius:6px;font-size:13px;font-family:inherit}
+.admin-actions input[type=text]{flex:1;min-width:160px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--gray-500)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-bar select{padding:7px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;font-size:14px;color:#fff;z-index:9999;animation:toastIn .3s ease}
+.toast-success{background:var(--success)}
+.toast-error{background:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.admin-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-500);margin-bottom:16px;cursor:pointer;user-select:none}
+.admin-toggle input{accent-color:var(--primary);width:16px;height:16px}
+.submitter-name{font-weight:500;color:var(--gray-700);font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💡 创意收集箱</h1>
+    <p>每一条建议，都是让公司更好的力量</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-panel="submit">提交建议</button>
+    <button class="tab" data-panel="list">建议列表</button>
+    <button class="tab" data-panel="stats">数据统计</button>
+  </div>
+
+  <div id="panel-submit" class="panel active">
+    <div class="card">
+      <div class="form-group">
+        <label>建议内容</label>
+        <textarea id="suggestion-content" placeholder="请详细描述你的建议…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>提交方式</label>
+        <div class="radio-group">
+          <label><input type="radio" name="anonymous" value="0" checked> 实名提交</label>
+          <label><input type="radio" name="anonymous" value="1"> 匿名提交</label>
+        </div>
+      </div>
+      <div class="form-group" id="name-group">
+        <label>你的姓名</label>
+        <input type="text" id="submitter-name" placeholder="请输入姓名">
+      </div>
+      <div class="form-group">
+        <label>分类</label>
+        <div class="category-tags" id="category-tags"></div>
+      </div>
+      <button class="btn btn-primary" id="submit-btn">提交建议</button>
+    </div>
+  </div>
+
+  <div id="panel-list" class="panel">
+    <label class="admin-toggle">
+      <input type="checkbox" id="admin-mode"> 管理员模式（可更新状态和回复）
+    </label>
+    <div class="filter-bar">
+      <select id="filter-category">
+        <option value="">全部分类</option>
+      </select>
+      <select id="filter-status">
+        <option value="">全部状态</option>
+      </select>
+    </div>
+    <div id="suggestion-list"></div>
+  </div>
+
+  <div id="panel-stats" class="panel">
+    <div class="stat-grid" id="stat-cards"></div>
+    <div class="card">
+      <h3 style="margin-bottom:16px;font-size:16px;color:var(--gray-700)">各分类建议数量</h3>
+      <div id="category-bars"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-bottom:16px;font-size:16px;color:var(--gray-700)">状态分布</h3>
+      <div id="status-bars"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CATEGORIES = ["工作环境","薪酬福利","流程效率","文化建设","其他"];
+  var STATUSES = ["待处理","已采纳","已驳回","处理中"];
+  var browserId = localStorage.getItem("sb_bid");
+  if(!browserId){
+    browserId = "b_"+Date.now()+"_"+Math.random().toString(36).substr(2,9);
+    localStorage.setItem("sb_bid",browserId);
+  }
+  var likedSet = new Set();
+  try{
+    var stored = JSON.parse(localStorage.getItem("sb_liked")||"[]");
+    stored.forEach(function(id){likedSet.add(id)});
+  }catch(e){}
+
+  function saveLiked(){localStorage.setItem("sb_liked",JSON.stringify(Array.from(likedSet)))}
+
+  function toast(msg,type){
+    var el=document.createElement("div");
+    el.className="toast toast-"+(type||"success");
+    el.textContent=msg;
+    document.body.appendChild(el);
+    setTimeout(function(){el.remove()},2500);
+  }
+
+  function api(method,path,body){
+    return new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();
+      xhr.open(method,path);
+      xhr.setRequestHeader("Content-Type","application/json");
+      xhr.onload=function(){
+        try{
+          var data=JSON.parse(xhr.responseText);
+          if(xhr.status<400) resolve(data);
+          else reject(data);
+        }catch(e){reject({error:"解析错误"})}
+      };
+      xhr.onerror=function(){reject({error:"网络错误"})};
+      xhr.send(body?JSON.stringify(body):null);
+    });
+  }
+
+  var selectedCategory="";
+  function renderCategoryTags(){
+    var c=document.getElementById("category-tags");
+    c.innerHTML="";
+    CATEGORIES.forEach(function(cat){
+      var tag=document.createElement("span");
+      tag.className="category-tag"+(selectedCategory===cat?" active":"");
+      tag.textContent=cat;
+      tag.onclick=function(){selectedCategory=cat;renderCategoryTags()};
+      c.appendChild(tag);
+    });
+  }
+
+  function renderFilterOptions(){
+    var fc=document.getElementById("filter-category");
+    CATEGORIES.forEach(function(cat){
+      var o=document.createElement("option");o.value=cat;o.textContent=cat;fc.appendChild(o);
+    });
+    var fs=document.getElementById("filter-status");
+    STATUSES.forEach(function(s){
+      var o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o);
+    });
+  }
+
+  document.querySelectorAll('input[name=anonymous]').forEach(function(r){
+    r.addEventListener("change",function(){
+      document.getElementById("name-group").style.display=this.value==="1"?"none":"block";
+    });
+  });
+
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click",function(){
+      document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active")});
+      document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("active")});
+      this.classList.add("active");
+      document.getElementById("panel-"+this.dataset.panel).classList.add("active");
+      if(this.dataset.panel==="list") loadSuggestions();
+      if(this.dataset.panel==="stats") loadStats();
+    });
+  });
+
+  document.getElementById("submit-btn").addEventListener("click",function(){
+    var content=document.getElementById("suggestion-content").value.trim();
+    if(!content){toast("请输入建议内容","error");return}
+    var isAnon=document.querySelector('input[name=anonymous]:checked').value==="1";
+    var name=document.getElementById("submitter-name").value.trim();
+    if(!isAnon&&!name){toast("实名提交请填写姓名","error");return}
+    if(!selectedCategory){toast("请选择分类","error");return}
+    api("POST","/api/suggestions",{
+      content:content,
+      is_anonymous:isAnon?1:0,
+      submitter:name,
+      category:selectedCategory
+    }).then(function(){
+      toast("提交成功！");
+      document.getElementById("suggestion-content").value="";
+      document.getElementById("submitter-name").value="";
+      selectedCategory="";renderCategoryTags();
+    }).catch(function(e){toast(e.error||"提交失败","error")});
+  });
+
+  var allSuggestions=[];
+  function loadSuggestions(){
+    api("GET","/api/suggestions").then(function(data){
+      allSuggestions=data;
+      renderSuggestions();
+    }).catch(function(){toast("加载失败","error")});
+  }
+
+  function renderSuggestions(){
+    var fc=document.getElementById("filter-category").value;
+    var fs=document.getElementById("filter-status").value;
+    var list=allSuggestions.filter(function(s){
+      if(fc&&s.category!==fc)return false;
+      if(fs&&s.status!==fs)return false;
+      return true;
+    });
+    var isAdmin=document.getElementById("admin-mode").checked;
+    var c=document.getElementById("suggestion-list");
+    if(!list.length){
+      c.innerHTML='<div class="empty-state"><div class="icon">📭</div><div>暂无建议</div></div>';
+      return;
+    }
+    c.innerHTML="";
+    list.forEach(function(s){
+      var div=document.createElement("div");
+      div.className="suggestion-item";
+      var statusClass="badge-status-"+
+        (s.status==="待处理"?"pending":
+         s.status==="已采纳"?"adopted":
+         s.status==="已驳回"?"rejected":"processing");
+      var liked=likedSet.has(String(s.id));
+      var html='<div class="suggestion-header">'+
+        '<div class="suggestion-meta">'+
+        '<span class="badge badge-category">'+s.category+'</span>'+
+        '<span class="badge '+statusClass+'">'+s.status+'</span>'+
+        '</div>'+
+        '<span class="submitter-name">'+(s.is_anonymous?"👤 匿名":"👤 "+s.submitter)+'</span>'+
+        '</div>'+
+        '<div class="suggestion-content">'+escHtml(s.content)+'</div>';
+      if(s.reply){
+        html+='<div class="reply-box"><div class="reply-label">管理员回复</div><div>'+escHtml(s.reply)+'</div></div>';
+      }
+      html+='<div class="suggestion-footer">'+
+        '<span>'+s.created_at+'</span>'+
+        '<button class="like-btn'+(liked?' liked':'')+'" data-id="'+s.id+'">'+
+        (liked?'❤️':'🤍')+' '+s.likes+'</button>'+
+        '</div>';
+      if(isAdmin){
+        html+='<div class="admin-actions">'+
+          '<select data-id="'+s.id+'" class="status-select"><option value="">更新状态</option>';
+        STATUSES.forEach(function(st){
+          html+='<option value="'+st+'"'+(st===s.status?' selected':'')+'>'+st+'</option>';
+        });
+        html+='</select>'+
+          '<input type="text" placeholder="回复内容" data-id="'+s.id+'" class="reply-input" value="'+escAttr(s.reply||'')+'">'+
+          '<button class="btn btn-sm btn-primary update-btn" data-id="'+s.id+'">更新</button>'+
+          '</div>';
+      }
+      div.innerHTML=html;
+      c.appendChild(div);
+    });
+    c.querySelectorAll(".like-btn").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=this.dataset.id;
+        if(likedSet.has(id))return;
+        api("POST","/api/suggestions/"+id+"/like",{browser_id:browserId}).then(function(d){
+          likedSet.add(id);saveLiked();
+          loadSuggestions();
+          toast("点赞成功");
+        }).catch(function(e){toast(e.error||"点赞失败","error")});
+      });
+    });
+    if(isAdmin){
+      c.querySelectorAll(".update-btn").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          var id=this.dataset.id;
+          var sel=c.querySelector('.status-select[data-id="'+id+'"]');
+          var inp=c.querySelector('.reply-input[data-id="'+id+'"]');
+          var body={};
+          if(sel.value)body.status=sel.value;
+          if(inp.value.trim())body.reply=inp.value.trim();
+          if(!body.status&&!body.reply){toast("请选择状态或输入回复","error");return}
+          api("PUT","/api/suggestions/"+id+"/status",body).then(function(){
+            toast("更新成功");loadSuggestions();
+          }).catch(function(e){toast(e.error||"更新失败","error")});
+        });
+      });
+    }
+  }
+
+  document.getElementById("admin-mode").addEventListener("change",function(){renderSuggestions()});
+  document.getElementById("filter-category").addEventListener("change",function(){renderSuggestions()});
+  document.getElementById("filter-status").addEventListener("change",function(){renderSuggestions()});
+
+  function loadStats(){
+    api("GET","/api/stats").then(function(d){
+      var cards=document.getElementById("stat-cards");
+      cards.innerHTML=
+        '<div class="stat-card"><div class="num">'+d.total+'</div><div class="label">总建议数</div></div>'+
+        '<div class="stat-card"><div class="num">'+d.monthly_count+'</div><div class="label">本月新增</div></div>'+
+        '<div class="stat-card"><div class="num">'+d.adopted+'</div><div class="label">已采纳</div></div>'+
+        '<div class="stat-card"><div class="num">'+d.adoption_rate+'%</div><div class="label">采纳率</div></div>';
+      var maxCat=Math.max.apply(null,CATEGORIES.map(function(c){return d.category_stats[c]||0}));
+      maxCat=Math.max(maxCat,1);
+      var bars=document.getElementById("category-bars");
+      bars.innerHTML="";
+      CATEGORIES.forEach(function(cat){
+        var cnt=d.category_stats[cat]||0;
+        var pct=Math.round(cnt/maxCat*100);
+        bars.innerHTML+=
+          '<div class="category-bar"><div class="bar-header"><span>'+cat+'</span><span>'+cnt+'</span></div>'+
+          '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+      });
+      var statusBars=document.getElementById("status-bars");
+      statusBars.innerHTML="";
+      var maxSt=Math.max.apply(null,STATUSES.map(function(s){return d.status_stats[s]||0}));
+      maxSt=Math.max(maxSt,1);
+      STATUSES.forEach(function(s){
+        var cnt=d.status_stats[s]||0;
+        var pct=Math.round(cnt/maxSt*100);
+        statusBars.innerHTML+=
+          '<div class="category-bar"><div class="bar-header"><span>'+s+'</span><span>'+cnt+'</span></div>'+
+          '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+      });
+    }).catch(function(){toast("加载统计失败","error")});
+  }
+
+  function escHtml(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+  function escAttr(s){return s.replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+
+  renderCategoryTags();
+  renderFilterOptions();
+})();
+</script>
+</body>
+</html>
